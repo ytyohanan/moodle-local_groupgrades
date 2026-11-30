@@ -14,9 +14,9 @@
         <FIELD NAME="gradeitemid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"
                COMMENT="Target grade item to override (e.g. Course Total)"/>
         <FIELD NAME="rule_type" TYPE="char" LENGTH="50" NOTNULL="true" SEQUENCE="false"
-               COMMENT="Rule type: factor_multiplier, bonus_points, or top_n_of_m"/>
+               COMMENT="Rule type: factor_multiplier, bonus_points, top_n_of_m or selected_items"/>
         <FIELD NAME="rule_value" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="true" SEQUENCE="false"
-               COMMENT="For factor/bonus: the numeric value. For top_n_of_m: N (how many top grades to average)"/>
+               COMMENT="For factor/bonus: the numeric value. For top_n_of_m: N (how many top grades to average). For selected_items: unused (0)"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"
                COMMENT="Unix timestamp of last modification"/>
       </FIELDS>
@@ -30,7 +30,7 @@
                COMMENT="Fast lookup by target grade item"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="local_groupgrades_items" COMMENT="Pool grade items for top_n_of_m rules">
+    <TABLE NAME="local_groupgrades_items" COMMENT="Pool grade items for top_n_of_m and selected_items rules">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"
                COMMENT="Primary key"/>

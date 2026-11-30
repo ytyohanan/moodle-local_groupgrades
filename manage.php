@@ -74,8 +74,7 @@ if ($mform->is_cancelled()) {
 } else if ($formdata = $mform->get_data()) {
 
     $ruletype = $formdata->rule_type;
-    $allowed  = ['factor_multiplier', 'bonus_points', 'top_n_of_m'];
-    if (!in_array($ruletype, $allowed, true)) {
+    if (!in_array($ruletype, \local_groupgrades\observer::RULE_TYPES, true)) {
         $ruletype = 'factor_multiplier';
     }
 
@@ -86,8 +85,9 @@ if ($mform->is_cancelled()) {
     $record->rule_type    = $ruletype;
     $record->timemodified = time();
 
-    if ($ruletype === 'top_n_of_m') {
-        $record->rule_value = max(1, (int)$formdata->top_n_count);
+    if (in_array($ruletype, \local_groupgrades\observer::POOL_TYPES, true)) {
+        // N for top_n_of_m; unused (0) for selected_items.
+        $record->rule_value = ($ruletype === 'top_n_of_m') ? max(1, (int)$formdata->top_n_count) : 0;
         $ruleid = $DB->insert_record('local_groupgrades', $record);
 
         // Save pool items from the multi-select field.
@@ -161,7 +161,7 @@ if (empty($rules)) {
         );
 
         // Build the "rule value / details" cell.
-        if ($rule->rule_type === 'top_n_of_m') {
+        if (in_array($rule->rule_type, \local_groupgrades\observer::POOL_TYPES, true)) {
             // Collect pool item names.
             $poolitemids = $DB->get_fieldset_select(
                 'local_groupgrades_items', 'gradeitemid', 'ruleid = :rid', ['rid' => $rule->id]);
@@ -170,10 +170,14 @@ if (empty($rules)) {
                 $item = \grade_item::fetch(['id' => $pid]);
                 $poolnames[] = $item ? format_string($item->get_name()) : "#{$pid}";
             }
-            $detailcell = get_string('poolitemsdetail', 'local_groupgrades', (object)[
-                'n'     => (int)$rule->rule_value,
-                'items' => implode(', ', $poolnames),
-            ]);
+            if ($rule->rule_type === 'selected_items') {
+                $detailcell = get_string('selecteditemsdetail', 'local_groupgrades', implode(', ', $poolnames));
+            } else {
+                $detailcell = get_string('poolitemsdetail', 'local_groupgrades', (object)[
+                    'n'     => (int)$rule->rule_value,
+                    'items' => implode(', ', $poolnames),
+                ]);
+            }
         } else {
             $detailcell = format_float((float)$rule->rule_value, 5, true);
         }

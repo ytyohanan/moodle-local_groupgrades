@@ -17,7 +17,7 @@
 /**
  * Moodle form for adding a group grade rule.
  *
- * Supports three rule types. Fields are shown/hidden via hideIf:
+ * Supports four rule types. Fields are shown/hidden via hideIf / JS:
  *
  *  factor_multiplier / bonus_points
  *    - gradeitemid  (the item to watch AND override)
@@ -27,6 +27,10 @@
  *    - gradeitemid      (TARGET — where the averaged result is written)
  *    - pool_gradeitemids (multi-select — the pool of M items)
  *    - top_n_count      (N — how many top grades to average)
+ *
+ *  selected_items
+ *    - gradeitemid       (TARGET — where the weighted average is written)
+ *    - pool_gradeitemids (multi-select — the only items that count)
  *
  * @package   local_groupgrades
  * @copyright 2026 Talia Yohanan
@@ -53,7 +57,7 @@ class rule_form extends \moodleform {
     public function definition(): void {
         global $CFG;
 
-        require_once($CFG->libdir . '/grade/grade_item.php');
+        require_once($CFG->libdir . '/gradelib.php');
 
         $mform    = $this->_form;
         $courseid = (int)$this->_customdata['courseid'];
@@ -80,10 +84,12 @@ class rule_form extends \moodleform {
             'factor_multiplier' => get_string('factor_multiplier', 'local_groupgrades'),
             'bonus_points'      => get_string('bonus_points', 'local_groupgrades'),
             'top_n_of_m'        => get_string('top_n_of_m', 'local_groupgrades'),
+            'selected_items'    => get_string('selected_items', 'local_groupgrades'),
         ];
         $mform->addElement('select', 'rule_type', get_string('ruletype', 'local_groupgrades'), $ruletypes);
         $mform->setDefault('rule_type', 'factor_multiplier');
         $mform->setType('rule_type', PARAM_ALPHAEXT);
+        $mform->addHelpButton('rule_type', 'ruletype', 'local_groupgrades');
 
         // Target grade item (all rule types: item to override / write result to).
         $gradeitems     = \grade_item::fetch_all(['courseid' => $courseid]);
@@ -106,10 +112,11 @@ class rule_form extends \moodleform {
         $mform->addElement('text', 'rule_value', get_string('rulevalue', 'local_groupgrades'));
         $mform->setType('rule_value', PARAM_RAW);
         $mform->addHelpButton('rule_value', 'rulevalue', 'local_groupgrades');
-        // Hide when top_n_of_m is selected.
+        // Hide for pool rule types.
         $mform->hideIf('rule_value', 'rule_type', 'eq', 'top_n_of_m');
+        $mform->hideIf('rule_value', 'rule_type', 'eq', 'selected_items');
 
-        // Pool items + N count: shown only for top_n_of_m.
+        // Pool items: shown for top_n_of_m and selected_items. N count: only top_n_of_m.
         // Use a plain div (not Moodle hideIf) so that disabled-attribute side-effects
         // never prevent submission. A multi-select is used instead of individual
         // advcheckbox elements because advcheckbox exportValues() is unreliable inside
@@ -166,7 +173,12 @@ class rule_form extends \moodleform {
         var rt  = document.querySelector("[name=\'rule_type\']");
         var div = document.getElementById("local-groupgrades-topn-section");
         if (rt && div) {
-            div.style.display = (rt.value === "top_n_of_m") ? "" : "none";
+            var ispool = (rt.value === "top_n_of_m" || rt.value === "selected_items");
+            div.style.display = ispool ? "" : "none";
+            var nrow = document.getElementById("fitem_id_top_n_count");
+            if (nrow) {
+                nrow.style.display = (rt.value === "top_n_of_m") ? "" : "none";
+            }
         }
     }
 
@@ -198,12 +210,17 @@ class rule_form extends \moodleform {
 
         $ruletype = $data['rule_type'] ?? '';
 
-        $allowed = ['factor_multiplier', 'bonus_points', 'top_n_of_m'];
-        if (!in_array($ruletype, $allowed, true)) {
+        if (!in_array($ruletype, \local_groupgrades\observer::RULE_TYPES, true)) {
             $errors['rule_type'] = get_string('missingfields', 'local_groupgrades');
         }
 
-        if ($ruletype === 'top_n_of_m') {
+        if ($ruletype === 'selected_items') {
+            $poolids = $data['pool_gradeitemids'] ?? [];
+            $poolids = is_array($poolids) ? $poolids : (array)$poolids;
+            if (count(array_filter($poolids)) === 0) {
+                $errors['pool_gradeitemids'] = get_string('missingfields', 'local_groupgrades');
+            }
+        } else if ($ruletype === 'top_n_of_m') {
             // Count how many pool items are selected in the multi-select.
             $poolids    = $data['pool_gradeitemids'] ?? [];
             $poolids    = is_array($poolids) ? $poolids : (array)$poolids;

@@ -53,5 +53,14 @@ function xmldb_local_groupgrades_upgrade(int $oldversion): bool {
         upgrade_plugin_savepoint(true, 2025070201, 'local', 'groupgrades');
     }
 
+    if ($oldversion < 2026113000) {
+        // Grades are now calculated from percentages and gradebook weights.
+        // Recalculate every existing rule in the background so a group never
+        // mixes grades from the old and new formulas.
+        \core\task\manager::queue_adhoc_task(new \local_groupgrades\task\recalculate_all_rules());
+
+        upgrade_plugin_savepoint(true, 2026113000, 'local', 'groupgrades');
+    }
+
     return true;
 }

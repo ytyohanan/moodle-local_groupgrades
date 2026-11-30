@@ -31,7 +31,7 @@ $string['confirmdelete']        = 'Are you sure you want to delete this rule?';
 $string['deleterule']           = 'Delete';
 $string['factor_multiplier']    = 'Factor multiplier (multiply grade by value)';
 $string['gradeitem']            = 'Target grade item';
-$string['gradeitem_help']       = 'The grade item whose final grade will be overridden by this rule (e.g. Course Total). For Top N rules this is where the calculated average will be written.';
+$string['gradeitem_help']       = 'The grade item whose final grade will be overridden by this rule (e.g. Course Total). For "Top N of M" and "Selected items only" rules, this is where the calculated grade will be written.';
 $string['group']                = 'Group';
 $string['invalidrulevalue']     = 'Rule value must be a positive number.';
 $string['invalidtopn']          = 'N must be a positive integer and cannot exceed the number of selected pool items.';
@@ -41,14 +41,33 @@ $string['missingfields']        = 'Please fill in all required fields.';
 $string['norules']              = 'No group grade rules have been defined yet for this course.';
 $string['pluginname']           = 'Group grade rules';
 $string['pool_gradeitemids']    = 'Pool grade items';
-$string['pool_gradeitemids_help'] = 'Use Ctrl (or Command on Mac) to select multiple items, or Shift to select a range. Select the grade items that form the pool (e.g. the 7 assignments). The plugin will recalculate the target grade every time any of these items changes for a student in the group.';
+$string['pool_gradeitemids_help'] = 'Use Ctrl (or Command on Mac) to select multiple items, or Shift to select a range.
+
+* For "Top N of M": select all the items the student can choose from (e.g. the 7 assignments).
+* For "Selected items only": select only the items this group must do (e.g. assignments 2, 3 and 6).
+
+The plugin recalculates the target grade every time one of these items changes for a student in the group.';
 $string['poolitemsdetail']      = 'Top {$a->n} of: {$a->items}';
+$string['privacy:metadata:core_grades'] = 'The Group Grade Rules plugin reads student grades from the Moodle grades subsystem and writes adjusted grades back as teacher overrides. It does not store personal data in its own database tables.';
 $string['ruleadded']            = 'Rule added successfully.';
 $string['ruledeleted']          = 'Rule deleted successfully.';
 $string['ruletype']             = 'Rule type';
+$string['ruletype_help']        = 'Choose how grades are adjusted for students in the selected group:
+
+* **Factor multiplier** - the grade is multiplied by a number you choose. Example: with 1.2, a grade of 70 becomes 84.
+* **Bonus points** - a fixed number of points is added to the grade. Example: with 10, a grade of 70 becomes 80.
+* **Top N of M** - you pick several grade items, and only the student\'s best N grades count. Example: from 7 assignments, count only the best 5, whichever they are.
+* **Selected items only** - the group does only the items you pick, and the grade is calculated from those items alone. Example: the group does only assignments 2, 3 and 6. An assignment with no grade counts as 0 only after the student\'s own due date has passed and nothing was submitted.
+
+For the last two options, each grade is first converted to a percentage, so items with different maximum grades are compared fairly. If the items have weights in the gradebook, those weights are used; otherwise every item counts equally. The result is written to the target item.
+
+The final grade never goes above the maximum grade of the target item.';
 $string['rulevalue']            = 'Rule value';
 $string['rulevalue_help']       = 'For Factor multiplier: a multiplier such as 1.5 (multiply grade by 1.5). For Bonus points: points to add (e.g. 10).';
+$string['selected_items']       = 'Selected items only (average of the chosen items)';
+$string['selecteditemsdetail']  = 'Selected items: {$a}';
+$string['task_recalculate_all_rules'] = 'Recalculate all group grade rules';
+$string['task_recalculate_overdue']   = 'Recalculate group grade rules after assignment due dates';
 $string['top_n_count']          = 'Number of top grades to use (N)';
 $string['top_n_count_help']     = 'How many of the highest-scoring pool items should be averaged to produce the final grade. Must be between 1 and the number of selected pool items.';
 $string['top_n_of_m']           = 'Top N of M (average the N highest grades from selected items)';
-$string['privacy:metadata:core_grades'] = 'The Group Grade Rules plugin reads student grades from the Moodle grades subsystem and writes adjusted grades back as teacher overrides. It does not store personal data in its own database tables.';
