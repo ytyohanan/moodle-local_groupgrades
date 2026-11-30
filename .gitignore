@@ -1,2 +1,5 @@
 # Claude Code local settings (permissions, personal config)
 .claude/settings.local.json
+
+# Built release packages (kept locally, not in the repository)
+dist/
