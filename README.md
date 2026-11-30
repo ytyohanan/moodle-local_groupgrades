@@ -174,7 +174,7 @@ local/groupgrades/
 
 ## Bug Reports
 
-Please open an issue on the [GitHub Issues](https://github.com/ytyohanan/moodle-groupgrades/issues) page.
+Please open an issue on the [GitHub Issues](https://github.com/ytyohanan/moodle-local_groupgrades/issues) page.
 Include your Moodle version, PHP version, and a description of the steps to reproduce the problem.
 
 ## License
