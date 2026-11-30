@@ -7,10 +7,12 @@
   - An ungraded assignment counts as 0 only after the student's personal due date has passed (user/group overrides, relative dates and extensions included) and nothing was submitted (team submission checked for team assignments). Submitted-but-ungraded work, offline assignments and items without a due date are not counted until graded.
 - Daily scheduled task *Recalculate group grade rules after assignment due dates*, so the 0 is applied as soon as a due date passes.
 - Help text for the **Rule type** field explaining every option in plain language.
+- **Backup and restore support** (`backup/moodle2`): rules are included in course backups and course duplication. Groups, the target grade item and pool grade items are remapped on restore; a rule whose group is not restored is skipped, a target that is the course total falls back to the new course total, and identical rules are not duplicated when restoring into an existing course.
 
 ### Changed
 - **Top N of M** and **Selected items only** now convert each grade to a percentage of its own maximum and respect gradebook weights (Natural, Weighted mean of grades, Simple weighted mean), re-normalised to the counted items. Without usable weights every item counts equally.
 - A grade override is written only when the value actually changes (no redundant gradebook history rows).
+- The form's JavaScript moved from an inline `<script>` to the AMD module `local_groupgrades/rule_form` (`amd/src/rule_form.js`), loaded with `js_call_amd()`. The grade item list is read from the rendered form instead of being embedded in a script.
 
 ### Fixed
 - **Scale bug in Top N of M:** the average was written as a raw 0–100 value even when the target item has a different maximum (e.g. a Course Total out of 400 showed 100/400 for a student with 100%). The result is now scaled to the target item's range.

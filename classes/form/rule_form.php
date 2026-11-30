@@ -55,7 +55,7 @@ class rule_form extends \moodleform {
      * Form definition.
      */
     public function definition(): void {
-        global $CFG;
+        global $CFG, $PAGE;
 
         require_once($CFG->libdir . '/gradelib.php');
 
@@ -137,62 +137,9 @@ class rule_form extends \moodleform {
 
         $mform->addElement('html', '</div>');
 
-        // JS: toggle div visibility + keep pool list in sync with target grade item.
-        $mform->addElement('html', '<script>
-(function() {
-    var allItems = ' . json_encode($gradeitemsopts, JSON_HEX_TAG | JSON_HEX_AMP) . ';
-
-    // Remove the currently-selected target item from the pool multi-select.
-    function filterPool() {
-        var targetSel = document.getElementById("id_gradeitemid");
-        var poolSel   = document.getElementById("id_pool_gradeitemids");
-        if (!targetSel || !poolSel) { return; }
-
-        var targetId = parseInt(targetSel.value, 10);
-
-        // Remember which pool items were selected before we rebuild.
-        var selected = {};
-        Array.prototype.forEach.call(poolSel.options, function(o) {
-            if (o.selected) { selected[parseInt(o.value, 10)] = true; }
-        });
-
-        // Rebuild options without the target item.
-        poolSel.innerHTML = "";
-        Object.keys(allItems).forEach(function(id) {
-            var numId = parseInt(id, 10);
-            if (numId === targetId) { return; }
-            var opt = document.createElement("option");
-            opt.value = numId;
-            opt.textContent = allItems[id];
-            opt.selected = !!selected[numId];
-            poolSel.appendChild(opt);
-        });
-    }
-
-    function syncTopN() {
-        var rt  = document.querySelector("[name=\'rule_type\']");
-        var div = document.getElementById("local-groupgrades-topn-section");
-        if (rt && div) {
-            var ispool = (rt.value === "top_n_of_m" || rt.value === "selected_items");
-            div.style.display = ispool ? "" : "none";
-            var nrow = document.getElementById("fitem_id_top_n_count");
-            if (nrow) {
-                nrow.style.display = (rt.value === "top_n_of_m") ? "" : "none";
-            }
-        }
-    }
-
-    document.addEventListener("DOMContentLoaded", function() {
-        var rt = document.querySelector("[name=\'rule_type\']");
-        if (rt) { rt.addEventListener("change", syncTopN); }
-        syncTopN();
-
-        var targetSel = document.getElementById("id_gradeitemid");
-        if (targetSel) { targetSel.addEventListener("change", filterPool); }
-        filterPool();
-    });
-})();
-</script>');
+        // Behaviour (show/hide pool fields, keep the pool list in sync with the target):
+        // see amd/src/rule_form.js.
+        $PAGE->requires->js_call_amd('local_groupgrades/rule_form', 'init');
 
         // Hidden course id.
         $mform->addElement('hidden', 'courseid', $courseid);
